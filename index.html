@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e4edef"><meta name="description" content="财神online，白昼世界。你先开工，我再显灵。"><title>财神online｜白昼世界</title><link rel="stylesheet" href="fortune.css"></head>
+<body><main class="page" id="page" aria-label="财神online 首页">
+<header class="brand"><div class="heaven-mark" aria-hidden="true"><i></i><img src="assets/sun-mark.svg" alt=""><i></i></div><h1>财<span>神</span></h1><p>你先开工，我再显灵。</p></header>
+<section class="scene" aria-label="清晨云海上的浮岛">
+ <img class="sky" src="assets/sky.webp" alt="">
+ <button class="sun-hot" data-open="add" aria-label="太阳，添加待办"><img src="assets/sun.webp" alt="朝阳"><span class="sr-only">添加待办</span></button>
+ <button class="kite-hot" data-open="pending" aria-label="纸鸢，查看待办事项"><img src="assets/red.svg" alt="纸鸢"></button>
+ <div class="beam"></div><div class="world"><img class="island" src="assets/island.webp" alt="云海之上，生有微光脉络的悬浮岛屿">
+ <img class="tree tree-mature" id="mature" src="assets/mature.webp" alt="枝叶金黄的成熟摇钱树">
+ <img class="tree tree-seedling" id="seedling" src="assets/seedling.webp" alt="初生的银杏树苗" hidden>
+ <img class="leaves" src="assets/leaves.webp" alt="">
+ <button class="basin-hot" data-open="harvest" aria-label="聚宝盆，查看收获记录"><img src="assets/basin.webp" alt="放在浮岛草地上的古铜聚宝盆"></button>
+ <div class="rays"></div></div><img class="mist" src="assets/fog.webp" alt="">
+</section>
+<section class="actions" aria-label="行动入口">
+ <div class="growth"><strong id="growth-name">金叶满枝</strong><span class="divider"></span><span>已攒下 <b id="growth-count">0</b> 枚金币</span></div>
+ <div id="timer" hidden></div><p class="daily">今天宜行动，忌一直准备行动。</p>
+ <button class="main-button" id="begin" data-open="begin"><span>◇</span> 开工接财 <span>◇</span></button>
+ <p class="effort">今日投入 <b id="effort">0分钟</b></p>
+ <div class="secondary"><button data-open="add">＋ 添加待办</button><span></span><button data-open="pending">待办事项（<b id="pending-count">0</b>）</button></div>
+ <footer class="foot"><button data-open="harvest">收获记录</button><span>·</span><button data-open="settings">设置</button></footer>
+ <div class="prototype-note">数据仅存本机</div>
+</section>
+</main>
+<div class="overlay" id="overlay" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button class="close" aria-label="关闭" id="close">×</button><h2 id="sheet-title"></h2><div id="sheet-content"></div></section></div>
+<div id="toast" role="status"></div><script src="fortune.js"></script>
+</body></html>
