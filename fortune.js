@@ -96,7 +96,7 @@ function show(title,html){
 const btn=(a,t,c='')=>'<button class="panel-btn '+c+'" data-act="'+a+'">'+t+'</button>'
 function openSheet(type){
  if(type==='add'){
- show('添加待办','<form><input aria-label="待办名称" maxlength="90" placeholder="记下一件想做的事" required><button class="panel-btn solid">记下来</button></form><small>没做完的事，金叶替你记着。</small>')
+ show('添加待办','<form><input aria-label="待办名称" maxlength="90" placeholder="记下一件想做的事" required><button class="panel-btn solid">记下来</button></form><small>未完成的事，仙鹤替你记着。</small>')
  $('form').onsubmit=e=>{e.preventDefault();const input=e.currentTarget.querySelector('input'),title=input.value.trim();if(!title||!local)return
  input.value='';withLock(()=>{sync();d.tasks.unshift({title,id:uid(),created:now()});if(!save()){if(input.isConnected)input.value=title;return}
  if(!input.isConnected)return;const b=input.form.querySelector('button');b.textContent='记下了 ✓';b.classList.remove('fill');void b.offsetWidth;if(!d.fast)b.classList.add('fill');clearTimeout(phaseTimer);phaseTimer=setTimeout(()=>{b.textContent='记下来';b.classList.remove('fill')},d.fast?500:2000)})}

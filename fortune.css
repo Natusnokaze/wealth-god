@@ -94,10 +94,6 @@ h1,.growth strong,.daily,.main-button,.sheet h2{font-family:FortuneSerif,"Songti
 @media(min-width:500px){.page{min-height:0}}
 
 
-/* V1.2 — same dawn scene, single photographic ginkgo cutout. */
-.goldleaf-hot{position:absolute;z-index:3;left:6.8%;top:12%;width:16%;aspect-ratio:1;min-width:44px;min-height:44px;display:grid;place-items:center}
-.goldleaf-hot img{width:100%;height:100%;object-fit:contain;transform-origin:55% 66%;filter:drop-shadow(1px 3px 2px #86632e28);animation:goldleaf-drift 8s ease-in-out infinite}
-@keyframes goldleaf-drift{0%,100%{transform:translate(0,-1px) rotate(-3deg);filter:drop-shadow(1px 3px 2px #86632e28)}50%{transform:translate(2px,4px) rotate(3deg);filter:drop-shadow(1px 3px 3px #b08b4527)}72%{filter:drop-shadow(1px 3px 3px #f2cb7e55)}}
 .work-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .work-controls .main-button{font-size:max(17px,calc(var(--u)*4.6));min-height:48px}
 .main-button.secondary-main{background:#f3ead6;color:#765928;border:1px solid #b79c64;box-shadow:0 3px 9px #80613613}
@@ -117,3 +113,6 @@ body.modal-open .page{filter:blur(12px);opacity:.34;pointer-events:none;user-sel
 @media(max-height:480px){.sheet{padding:17px 18px 12px}.sheet h2{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.page{transition:none}.overlay,.sheet{animation:none!important}}
 .paused .daily{margin-bottom:8px}.paused .effort{margin-top:6px}.paused .foot button{min-height:40px}
+.crane-hot{position:absolute;z-index:6;left:14.4%;top:39.8%;transform:translate(-50%,-50%);width:16%;height:14%;min-height:48px;min-width:48px;display:grid;place-items:center}
+.bird{width:67%;overflow:visible;pointer-events:none;animation:soar 6.4s ease-in-out infinite;opacity:.94}
+@keyframes soar{0%,100%{transform:translate(-3%,0)}25%{transform:translate(0,-3%)}50%{transform:translate(4%,0)}75%{transform:translate(0,3%)}}

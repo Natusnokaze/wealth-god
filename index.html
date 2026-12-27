@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e4edef"><meta name="description" content="财神online，白昼世界。你先开工，我再显灵。"><title>财神online｜白昼世界</title><link rel="stylesheet" href="fortune.css?v=1.2">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e4edef"><meta name="description" content="财神online，白昼世界。你先开工，我再显灵。"><title>财神online｜白昼世界</title><link rel="stylesheet" href="fortune.css?v=1.2.3">
 <meta name="apple-mobile-web-app-title" content="财神">
 <meta name="application-name" content="财神">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/sun-180.png">
@@ -11,7 +11,21 @@
 <section class="scene" aria-label="清晨云海上的浮岛">
  <img class="sky" src="assets/sky.webp" alt="">
  <button class="sun-hot" data-open="add" aria-label="太阳，添加待办"><img src="assets/sun.webp" alt="朝阳"><span class="sr-only">添加待办</span></button>
- <button class="goldleaf-hot" data-open="pending" aria-label="金叶，查看待办事项"><img src="assets/goldleaf.webp" alt="金色银杏叶"></button>
+ <button class="crane-hot" data-open="pending" aria-label="仙鹤，查看待办事项"><svg class="bird" viewBox="0 0 260 200" aria-hidden="true">
+<defs>
+<linearGradient id="silk" x2="1" y2=".25"><stop stop-color="#a99079"/><stop offset=".55" stop-color="#f9e5c7"/><stop offset="1" stop-color="#fffdf3"/></linearGradient>
+<linearGradient id="ink"><stop stop-color="#383334"/><stop offset=".65" stop-color="#806c5a"/><stop offset="1" stop-color="#dac49e"/></linearGradient>
+<linearGradient id="tip"><stop stop-color="#c49e70"/><stop offset=".6" stop-color="#fce3ba"/><stop offset="1" stop-color="#fffef9"/></linearGradient>
+<linearGradient id="snow" x2="0" y2="1"><stop stop-color="#fff9da"/><stop offset=".36" stop-color="#fffef8"/><stop offset="1" stop-color="#ae9a8a"/></linearGradient>
+</defs>
+<g class="distant" opacity=".88"></g>
+<path stroke="#493e32" stroke-width="2.2" fill="none" d="M87 129L19 165l-15 2m84-34L22 170l-14 1m14-1l-11 5m8-10l-12-2"/>
+<path fill="url(#ink)" d="M95 120L45 150L67 145L54 153L106 138Z"/>
+<path fill="url(#snow)" d="M47 139Q78 117 97 109 Q119 99 140 112 Q162 124 188 96 Q206 75 220 91 L217 98 Q206 94 190 107 Q166 131 139 131 Q103 145 69 137 L54 144 L62 137Z"/>
+<path fill="#333335" d="M143 119 Q162 128 191 99 Q205 84 221 92L218 98 Q205 94 188 111 Q164 134 139 130Z"/>
+<path fill="#bc3218" d="M195 92 Q206 78 220 91 Q208 88 195 92"/>
+<path fill="#715337" d="M217 91L257 90L217 97Z"/><circle cx="212" cy="92" r="2" fill="#110f09"/> 
+<g class="near"></g></svg></button>
  <div class="beam"></div><div class="world"><img class="island" src="assets/island.webp" alt="云海之上，生有微光脉络的悬浮岛屿">
  <img class="tree tree-mature" id="mature" src="assets/mature.webp" alt="枝叶金黄的成熟摇钱树">
  <img class="tree tree-seedling" id="seedling" src="assets/seedling.webp" alt="初生的银杏树苗" hidden>
@@ -31,5 +45,5 @@
 </section>
 </main>
 <div class="overlay" id="overlay" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button class="close" aria-label="关闭" id="close">×</button><h2 id="sheet-title"></h2><div id="sheet-content"></div></section></div>
-<div id="toast" role="status"></div><script src="fortune.js?v=1.2"></script>
-</body></html>
+<div id="toast" role="status"></div><script src="fortune.js?v=1.2.3"></script>
+<script src="crane.js?v=1.2.3"></script></body></html>
