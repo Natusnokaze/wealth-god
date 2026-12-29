@@ -116,3 +116,6 @@ body.modal-open .page{filter:blur(12px);opacity:.34;pointer-events:none;user-sel
 .crane-hot{position:absolute;z-index:6;left:14.4%;top:39.8%;transform:translate(-50%,-50%);width:16%;height:14%;min-height:48px;min-width:48px;display:grid;place-items:center}
 .bird{width:67%;overflow:visible;pointer-events:none;animation:soar 6.4s ease-in-out infinite;opacity:.94}
 @keyframes soar{0%,100%{transform:translate(-3%,0)}25%{transform:translate(0,-3%)}50%{transform:translate(4%,0)}75%{transform:translate(0,3%)}}
+/* The low-size embedded seedling is the last-resort visible tree while a mature asset is retried. */
+.tree-mature.stage-fallback{width:12%;max-height:20%;object-fit:contain;object-position:center bottom}
+.leaves:not([src]){visibility:hidden}

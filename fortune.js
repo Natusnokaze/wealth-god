@@ -14,7 +14,7 @@ window.addEventListener('storage',e=>{if(e.key===key&&sync()){if(job){clearInter
 window.addEventListener('pageshow',()=>{if(sync())render()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sync()){if(job){clearInterval(sequence);job=null;main.classList.remove('fill')}if(!box.hidden)hide();render()}else if(!document.hidden)tick()})
 const safe=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const task=id=>d.tasks.find(t=>t.id===id),count=()=>d.tasks.filter(t=>t.done).length,uid=()=>now().toString(36)+Math.random().toString(36).slice(2)
+const task=id=>d.tasks.find(t=>t.id===id),pending=()=>d.tasks.filter(t=>!t.done&&!t.deleted),count=()=>d.tasks.filter(t=>t.done).length,uid=()=>now().toString(36)+Math.random().toString(36).slice(2)
 const pad=v=>String(v).padStart(2,'0'),clock=n=>[Math.floor(n/3600000),Math.floor(n/60000)%60,Math.floor(n/1000)%60].map(pad).join(':'),stamp=n=>new Date(n).toLocaleTimeString('zh-CN',{hour12:false}),date=n=>new Date(n).toLocaleDateString('zh-CN')
 const duration=n=>n===0?'0分钟':n<60000?Math.floor(n/1000)+'秒':(n>=3600000?Math.floor(n/3600000)+'小时':'')+Math.floor(n/60000)%60+'分钟'
 function toast(s){clearTimeout(toastTimer);$('#toast').textContent=s;toastTimer=setTimeout(()=>$('#toast').textContent='',2100)}
@@ -61,10 +61,10 @@ function render(){
  $('#seedling').style.width=(9+Math.min(15,Math.sqrt(n)*1.6))+'%'
  $('.growth').hidden=!!run;$('#timer').hidden=!run
  $('#growth-name').textContent=big?(n>=100?'金叶满枝':'成树预览'):n?'金芽初长':'初生幼苗'
- $('#growth-count').textContent=n;$('#pending-count').textContent=d.tasks.length-n
+ $('#growth-count').textContent=n;$('#pending-count').textContent=pending().length
  $('.prototype-note').textContent=local?'数据仅存本机':'当前无法保存，原记录不会被清空'
  $('.brand p').textContent=run?(paused?'已暂停':'正在工作中'):'你先开工，我再显灵。'
- $('.daily').textContent=run?(task(run.id)?.title||'专注当下')+' · '+stamp(run.start)+' 开工':d.end?'上次收工的成果还没填完。':'今天宜行动，忌一直准备行动。'
+ $('.daily').textContent=run?(run.title||task(run.id)?.title||'专注当下')+' · '+stamp(run.start)+' 开工':d.end?'上次收工的成果还没填完。':'今天宜行动，忌一直准备行动。'
  main.hidden=!!run&&!job;$('#work-controls').hidden=!run||!!job;$('#paused-hint').hidden=!paused||!!job
  $('#toggle-work').textContent=paused?'继续工作':'暂停';$('#toggle-work').classList.toggle('secondary-main',!paused)
  $('#end-work').classList.toggle('secondary-main',paused)
@@ -84,14 +84,14 @@ function hide(immediate=false){
  if(box.hidden)return
  if(document.activeElement?.matches('input,textarea'))document.activeElement.blur()
  clearTimeout(closeTimer);box.classList.add('closing');document.body.classList.remove('modal-open')
- const done=()=>{box.hidden=true;box.classList.remove('closing');box.style.top='';box.style.height='';box.style.bottom='';page.inert=false;page.removeAttribute('aria-hidden');body.innerHTML='';
+ const done=()=>{box.hidden=true;box.classList.remove('closing');box.style.top='';box.style.height='';box.style.bottom='';page.inert=false;page.removeAttribute('aria-hidden');body.innerHTML='';$('.sheet').classList.remove('archive-sheet','archive-detail-sheet');
   if(locked){document.body.style.position='';document.body.style.top='';document.body.style.width='';document.body.style.overflow='';locked=false;window.scrollTo(0,scrollTop)}}
  if(immediate||matchMedia('(prefers-reduced-motion: reduce)').matches)done();else closeTimer=setTimeout(done,280)
 }
 function show(title,html){
  clearTimeout(closeTimer);clearTimeout(phaseTimer);box.classList.remove('closing');$('#toast').textContent='';
  if(!locked){scrollTop=window.scrollY;locked=true;document.body.style.position='fixed';document.body.style.top=-scrollTop+'px';document.body.style.width='100%';document.body.style.overflow='hidden'}
- $('#sheet-title').textContent=title;body.innerHTML=html;box.hidden=false;page.inert=true;page.setAttribute('aria-hidden','true');document.body.classList.add('modal-open');$('.sheet').scrollTop=0;fit()
+ $('.sheet').classList.remove('archive-sheet','archive-detail-sheet');$('#sheet-title').textContent=title;body.innerHTML=html;box.hidden=false;page.inert=true;page.setAttribute('aria-hidden','true');document.body.classList.add('modal-open');$('.sheet').scrollTop=0;fit()
 }
 const btn=(a,t,c='')=>'<button class="panel-btn '+c+'" data-act="'+a+'">'+t+'</button>'
 function openSheet(type){
@@ -101,15 +101,13 @@ function openSheet(type){
  input.value='';withLock(()=>{sync();d.tasks.unshift({title,id:uid(),created:now()});if(!save()){if(input.isConnected)input.value=title;return}
  if(!input.isConnected)return;const b=input.form.querySelector('button');b.textContent='记下了 ✓';b.classList.remove('fill');void b.offsetWidth;if(!d.fast)b.classList.add('fill');clearTimeout(phaseTimer);phaseTimer=setTimeout(()=>{b.textContent='记下来';b.classList.remove('fill')},d.fast?500:2000)})}
  }else if(type==='pending'){
- const list=d.tasks.filter(t=>!t.done)
+ const list=pending()
  show('待办事项 · '+list.length,list.map(t=>{
  const logs=d.log.filter(l=>l.id===t.id),sum=logs.reduce((a,r)=>a+actual(r),0)
- return '<div class="row"><button class="check" aria-label="标记完成" data-act="ok:'+t.id+'">○</button><div>'+safe(t.title)+'<small>'+date(t.created)+(logs.length?' · 已投入 '+duration(sum):'')+'</small><small>'+safe(logs.at(-1)?.note)+'</small></div><button class="play" aria-label="开始工作" data-act="go:'+t.id+'">▶</button></div>'}).join('')+(!list.length?'<p>还没有待办。也可以回到首页直接开工。</p>':'')+btn('add','＋ 添加待办'))
- }else if(type==='harvest'){
- const list=d.tasks.filter(t=>t.done).sort((a,b)=>b.done-a.done)
- show('聚宝盆','<div class="banner">已完成 '+count()+' 件事 · '+count()+' 枚金币</div>'+list.map(t=>'<div class="row"><div><b>'+safe(t.title)+'</b><small>'+date(t.done)+' '+stamp(t.done)+'</small>'+d.log.filter(r=>r.id===t.id&&r.note&&r.note!==t.title).map(r=>'<small>'+safe(r.note)+'</small>').join('')+'</div></div>').join('')+(!list.length?'<p>完成第一件事，收下第一枚金币。</p>':'')+btn('logs','查看全部工作记录'))
- }else if(type==='logs'){
- show('工作记录','<small>累计开工 '+d.log.length+' 次 · 已记录 '+duration(d.log.reduce((a,r)=>a+actual(r),0))+'</small>'+d.log.slice().reverse().map(r=>'<div class="row"><div><b>'+safe(task(r.id)?.title||r.note||'未命名工作')+'</b><small>'+date(r.start)+' '+stamp(r.start)+' — '+(date(r.end)!==date(r.start)?date(r.end)+' ':'')+stamp(r.end)+' · '+duration(actual(r))+(pausedTime(r)?' · 暂停 '+duration(pausedTime(r)):'')+(deduction(r)?' · 补扣 '+duration(deduction(r)):'')+'</small><small>'+safe(task(r.id)?.title!==r.note?r.note:'')+'</small></div></div>').join('')+btn('harvest','查看聚宝盆'))
+ return '<div class="row"><button class="check" aria-label="标记完成" data-act="ok:'+t.id+'">○</button><div>'+safe(t.title)+'<small>'+date(t.created)+(logs.length?' · 已投入 '+duration(sum):'')+'</small><small>'+safe(logs.at(-1)?.note)+'</small></div><button class="play" aria-label="开始工作" data-act="go:'+t.id+'">▶</button><button class="more-todo" aria-label="更多待办操作" data-act="todo-menu:'+t.id+'">···</button></div>'}).join('')+(!list.length?'<p>还没有待办。也可以回到首页直接开工。</p>':'')+btn('add','＋ 添加待办'))
+ }else if(type==='harvest'||type==='logs'){
+ archiveView.tab=type==='logs'?'work':'harvest'
+ openArchive(true)
  }else if(type==='settings'){
  show('设置',btn('size',d.big?'恢复实际树形':'预览成熟摇钱树')+btn('motion','仪式动画 · '+(d.fast?'已关闭':'已开启'))+'<small>开发预览：预览树形不会更改金币。当前版本仅展示幼苗和成树两个阶段。工作数据仅保留在当前浏览器，清除本地数据后无法恢复。</small>')
  }else if(type==='finish'){
@@ -122,6 +120,112 @@ function openSheet(type){
 
  }
 }
+// V1.3: no destructive migration. Existing names are captured only on a rename,
+// before the task title is changed. Historical records and original IDs stay intact.
+function lockedTask(id){return d.run?.id===id||d.end?.id===id}
+function todoAction(a,id){
+ const t=task(id);if(!t||t.done||t.deleted)return openSheet('pending')
+ const actions=(parts)=>parts.join('')
+ if(a==='todo-menu')return show('待办操作','<p class="todo-picked">'+safe(t.title)+'</p>'+actions([btn('todo-edit:'+id,'编辑待办'),btn('todo-delete:'+id,'删除待办','danger-text'),btn('pending','取消')]))
+ if(a==='todo-edit'){
+  show('编辑待办','<label for="edit-task">待办名称</label><input id="edit-task" aria-label="待办名称" maxlength="90" value="'+safe(t.title)+'">'+btn('todo-save:'+id,'保存修改','solid')+btn('pending','取消'))
+  $('#edit-task').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();body.querySelector('[data-act="todo-save:'+id+'"]').click()}})
+  return
+ }
+ if(a==='todo-save'){
+  const title=$('#edit-task')?.value.trim();if(!title)return toast('待办名称不能为空')
+  if(title===t.title)return openSheet('pending')
+  // Old records never stored a name separately; the pre-edit task name is
+  // their existing linked name and can be preserved without inventing data.
+  for(const r of [...d.log,d.run,d.end])if(r&&r.id===id&&!r.title)r.title=t.title
+  t.title=title;if(save())openSheet('pending');return
+ }
+ if(lockedTask(id))return toast('这件事还在进行中，请先收工。')
+ if(a==='todo-delete')return show('确定删除这件待办吗？','<p class="todo-picked">'+safe(t.title)+'</p><p>已经投入的时间和工作记录<br>仍然会被保留。</p>'+btn('pending','取消')+btn('todo-delete-confirm:'+id,'确认删除','danger-text'))
+ if(a==='todo-delete-confirm'){t.deleted=now();if(save())openSheet('pending')}
+}
+const archiveView={tab:'harvest',harvest:{month:null,query:'',limit:20,scroll:0},work:{month:null,query:'',limit:20,scroll:0}}
+const av=()=>archiveView[archiveView.tab]
+const localParts=n=>{if(!Number.isFinite(n))return null;const z=new Date(n);return Number.isFinite(z.getTime())?[z.getFullYear(),z.getMonth()+1,z.getDate()]:null}
+const monthOf=n=>{const k=localParts(n);return k?k[0]+'-'+pad(k[1]):'unknown'}
+const dayOf=n=>{const k=localParts(n);return k?k[0]+'-'+pad(k[1])+'-'+pad(k[2]):'unknown'}
+const shortDate=n=>{const k=localParts(n);return k?k[1]+'月'+k[2]+'日 星期'+'日一二三四五六'[new Date(n).getDay()]:'日期未记录'}
+const shortTime=n=>{if(!Number.isFinite(n))return '';const z=new Date(n);return Number.isFinite(z.getTime())?pad(z.getHours())+':'+pad(z.getMinutes()):''}
+const fullTime=n=>Number.isFinite(n)?date(n)+' '+stamp(n):''
+const monthText=m=>m==='unknown'?'日期未记录':m.slice(0,4)+'年'+Number(m.slice(5))+'月'
+const logName=r=>r.title||task(r.id)?.title||r.note||'未命名工作'
+let visibleArchiveRows=[]
+function archiveData(){
+ const logs=new Map()
+ for(const r of d.log)if(r.id){if(!logs.has(r.id))logs.set(r.id,[]);logs.get(r.id).push(r)}
+ const items=archiveView.tab==='harvest'?d.tasks.filter(t=>t.done).map(t=>({t,time:t.done, title:t.title, logs:logs.get(t.id)||[]})):d.log.map((r,i)=>({r,index:i,time:r.start,title:logName(r)}))
+ return items.sort((a,b)=>(b.time||0)-(a.time||0))
+}
+function archiveRemember(){const x=$('#archive-scroll');if(x)av().scroll=x.scrollTop}
+function openArchive(reset=false){
+ const v=av();if(reset){v.query='';v.month=null;v.limit=20;v.scroll=0}
+ const countLabel='已完成 '+count()+' 件事<br><span>已攒下 '+count()+' 枚金币</span>'
+ show('聚宝盆','<div class="archive-top"><div class="banner archive-banner">'+countLabel+'</div><nav class="archive-tabs" aria-label="记录类别">'+btn('archive-tab:harvest','收获记录',archiveView.tab==='harvest'?'selected':'')+btn('archive-tab:work','工作记录',archiveView.tab==='work'?'selected':'')+'</nav><input class="archive-search" id="archive-search" type="search" maxlength="90" placeholder="搜索任务名称、工作成果" aria-label="搜索记录" value="'+safe(v.query)+'">'+(archiveView.tab==='work'?'<small>累计开工 '+d.log.length+' 次 · 已记录 '+duration(d.log.reduce((a,r)=>a+actual(r),0))+'</small>':'')+'</div><div id="archive-scroll" class="archive-scroll" tabindex="0"></div>')
+ $('.sheet').classList.add('archive-sheet')
+ $('#archive-search').oninput=e=>{v.query=e.target.value;v.limit=20;v.scroll=0;paintArchive()}
+ paintArchive()
+}
+function paintArchive(){
+ const v=av(),scroll=$('#archive-scroll'),rows=archiveData(),months=new Map()
+ for(const x of rows){const m=monthOf(x.time);if(!months.has(m))months.set(m,[]);months.get(m).push(x)}
+ const cur=monthOf(now())
+ if(v.month===null)v.month=months.has(cur)?cur:[...months.keys()][0]||''
+ visibleArchiveRows=[];let lastDay=''
+ function list(items){
+  lastDay='';let html=''
+  for(const x of items.slice(Math.max(0,v.limit-20),v.limit)){
+   const k=dayOf(x.time)
+   if(k!==lastDay){html+='<h3 class="archive-day">'+safe(shortDate(x.time))+'</h3>';lastDay=k}
+   const i=visibleArchiveRows.push(x)-1
+   html+='<button class="archive-row" data-act="archive-detail:'+i+'"><span class="archive-line"><span class="archive-name">'+safe(x.title)+'</span><span class="archive-time">'+(x.r?duration(actual(x.r)):shortTime(x.time))+'</span></span>'+(x.r?'<small>'+safe(shortTime(x.r.start))+'—'+(dayOf(x.r.start)!==dayOf(x.r.end)?safe(shortDate(x.r.end))+' ':'')+safe(shortTime(x.r.end))+'</small>':'')+'</button>'
+  }
+  return (v.limit>20?btn('archive-prev','上一页'):'')+html+(items.length>v.limit?btn('archive-more','查看更多（剩余 '+(items.length-v.limit)+' 条）'):'')
+ }
+ const q=v.query.trim().toLocaleLowerCase()
+ if(q){
+  const matches=rows.filter(x=>[x.title,x.r?.note,...(x.logs||[]).flatMap(r=>[r.title,r.note])].some(z=>String(z??'').toLocaleLowerCase().includes(q)))
+  scroll.innerHTML='<small class="archive-results">找到 '+matches.length+' 条记录</small>'+list(matches)+(!matches.length?'<p>没有匹配的记录。</p>':'')
+ }else{
+  scroll.innerHTML=[...months].map(([m,l])=>'<button class="archive-month" aria-expanded="'+(m===v.month)+'" data-act="archive-month:'+m+'"><b>'+monthText(m)+'</b><span>'+l.length+(archiveView.tab==='work'?'次':'件')+'　'+(m===v.month?'⌄':'›')+'</span></button>'+(m===v.month?list(l):'')).join('')+(!rows.length?'<p>'+ (archiveView.tab==='work'?'还没有工作记录。':'完成第一件事，收下第一枚金币。')+'</p>':'')
+ }
+ scroll.scrollTop=v.scroll
+}
+const detailField=(label,value)=>value===null||value===''||value===undefined?'':'<div class="archive-field"><small>'+label+'</small><div>'+safe(value)+'</div></div>'
+function archiveDetail(x){
+ if(!x)return
+ archiveRemember()
+ let html=detailField('任务名称',x.title)
+ if(x.r){
+  const r=x.r
+  html+=detailField('开工时间',fullTime(r.start))+detailField('收工时间',fullTime(r.end))
+  if(Array.isArray(r.segments))html+=detailField('暂停累计时长',duration(pausedTime(r)))
+  if(Number.isFinite(r.deductMinutes))html+=detailField('手动补扣时长',duration(deduction(r)))
+  html+=detailField('实际工作时长',Number.isFinite(r.start)&&Number.isFinite(r.end)?duration(actual(r)):null)+detailField('本次工作成果',r.note)
+  const completion=typeof r.completed==='boolean'?r.completed:task(r.id)?.done===r.end&&Number.isFinite(r.end)?true:null
+  html+=detailField('本次是否完成事项',completion===null?null:completion?'已完成':'尚未完成')
+ }else{
+  const t=x.t
+  html+=detailField('创建时间',fullTime(t.created))+detailField('完成时间',fullTime(t.done))
+  if(x.logs.length){html+=detailField('累计投入时间',duration(x.logs.reduce((a,r)=>a+actual(r),0)))+detailField('关联工作次数',x.logs.length+' 次')+x.logs.map((r,i)=>detailField('工作成果 '+(i+1),r.note)).join('')}
+  html+=detailField('获得金币数量','1 枚')
+ }
+ show(archiveView.tab==='work'?'工作记录详情':'收获详情',btn('archive-back','‹ 返回记录')+html);$('.sheet').classList.add('archive-detail-sheet')
+}
+function archiveAction(a,id){
+ const v=av()
+ if(a==='archive-back')return openArchive(false)
+ if(a==='archive-detail')return archiveDetail(visibleArchiveRows[Number(id)])
+ archiveRemember()
+ if(a==='archive-tab'){archiveView.tab=id==='work'?'work':'harvest';return openArchive(false)}
+ if(a==='archive-month'){v.month=v.month===id?'':id;v.limit=20;v.scroll=0;return paintArchive()}
+ if(a==='archive-more'||a==='archive-prev'){v.limit=Math.max(20,v.limit+(a==='archive-more'?20:-20));v.scroll=0;return paintArchive()}
+}
+
 function ritual(start){
  const lines=start?['正在拨开迷雾','正在汇聚财气','万事俱备，只欠你动手']:['正在清点今日收获','正在整理你的努力','今天，又向前走了一步']
  job=()=>{clearInterval(sequence);job=null;main.classList.remove('fill');render();if(!start)openSheet('finish')}
@@ -131,7 +235,7 @@ function ritual(start){
  const advance=()=>{const i=Math.floor((now()-t)/2000);if(i>=3)return job();main.textContent=lines[Math.max(i,0)]}
  advance();sequence=setInterval(advance,120)
 }
-function start(id,at=now()){if(d.run||d.end||!local)return;hide(true);d.run={id,start:at,segments:[],activeSince:at};if(save())ritual(true)}
+function start(id,at=now()){if(d.run||d.end||!local)return;hide(true);d.run={id,title:task(id)?.title??null,start:at,segments:[],activeSince:at};if(save())ritual(true)}
 function reward(){
  if(d.fast||matchMedia('(prefers-reduced-motion: reduce)').matches)return toast('已完成 · 金币 +1')
  busy=true
@@ -149,7 +253,7 @@ function finish(mode){
  r.id=uid();d.tasks.unshift({id:r.id,title:r.note,created:r.start})}
  const earn=mode==='done'&&!task(r.id)?.done
  if(earn)task(r.id).done=r.end
- d.log.push(r);d.end=null;if(!save())return;hide(true);if(earn)reward();else toast('已记录本次工作')
+ r.title=r.title||task(r.id)?.title||null;r.completed=earn;d.log.push(r);d.end=null;if(!save())return;hide(true);if(earn)reward();else toast('已记录本次工作')
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'),at=now()
@@ -161,7 +265,7 @@ document.addEventListener('click',e=>{
  if(!a)return
  withLock(()=>{
   if(sync()){if(job){clearInterval(sequence);job=null;main.classList.remove('fill')}if(!box.hidden)hide(true);render();return toast('记录已同步，请再操作一次')}
-  if(!local&&['begin','end-work','toggle-work','resume','done','partial','only','size','motion','go','ok'].includes(a))return toast('当前无法保存，未修改记录')
+  if(!local&&['todo-save','todo-delete-confirm','begin','end-work','toggle-work','resume','done','partial','only','size','motion','go','ok'].includes(a))return toast('当前无法保存，未修改记录')
   if(a==='begin'){
    if(d.end)return openSheet('finish')
    if(!d.run)return start(null,at)
@@ -179,12 +283,14 @@ document.addEventListener('click',e=>{
   }else if(a==='resume'){
    if(!d.end||d.run)return
    const r=d.end, v=Array.isArray(r.segments)?r.segments.map(x=>x.slice()):[[r.start,r.end]]
-   d.run={start:r.start,id:r.id,segments:v,activeSince:r.endedPaused?null:r.end};d.end=null;hide(true);save()
+   d.run={start:r.start,id:r.id,title:r.title??task(r.id)?.title??null,segments:v,activeSince:r.endedPaused?null:r.end};d.end=null;hide(true);save()
   }else if(['done','partial','only'].includes(a)){if(d.end)finish(a)}
   else if(a==='size'||a==='motion'){const p=a==='size'?'big':'fast';d[p]=!d[p];if(save())hide()}
+  else if(a==='todo-menu'||a==='todo-edit'||a==='todo-delete'||a==='todo-save'||a==='todo-delete-confirm'){todoAction(a,id)}
+  else if(a==='archive-tab'||a==='archive-month'||a==='archive-more'||a==='archive-prev'||a==='archive-detail'||a==='archive-back'){archiveAction(a,id)}
   else if(a==='go'||a==='ok'){
    if(d.end||d.run)return toast('请先完成本次收工')
-   if(!task(id)||task(id).done)return
+   if(!task(id)||task(id).done||task(id).deleted)return
    if(a==='go')return start(id,at)
    task(id).done=at;if(save()){hide(true);reward()}
   }else openSheet(a)

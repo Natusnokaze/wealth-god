@@ -1,0 +1,29 @@
+/* V1.3 records — preserve fortune's centered dialog and palette */
+.row .more-todo{font-size:21px;color:#795f35;min-width:44px;padding:0;letter-spacing:1px}
+.todo-picked{font-weight:600;overflow-wrap:anywhere}
+.sheet .danger-text{color:#915437}
+.sheet.archive-sheet{display:flex;flex-direction:column;overflow:hidden}
+.archive-sheet #sheet-content{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.archive-sheet h2,.archive-top{flex-shrink:0}
+.archive-top .archive-banner{text-align:center;padding:9px 14px;font-size:18px;line-height:1.45;background:#eee5cf}
+.archive-banner span{font-size:14px;color:#8a6834;font-weight:500}
+.archive-tabs{display:flex;gap:6px;margin:8px 0}
+.archive-tabs .panel-btn{flex:1;margin:0;font-size:15px;padding:6px 10px;border-radius:8px;background:transparent;color:#786548}
+.archive-tabs .selected{border-color:#a78b53;color:#324d46;background:#eae3cf;font-weight:600}
+.archive-search{margin:0 0 8px;width:100%;min-height:44px;background:#fffdf5}
+.archive-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.archive-month{display:flex;width:100%;align-items:center;justify-content:space-between;padding:10px 0;color:#765725;border-bottom:1px solid #e0d2b9;font-size:15px;text-align:left}
+.archive-month span{font-size:13px;color:#88734e}
+.archive-day{margin:10px 0 2px;font-size:12px;color:#86714c;font-weight:500}
+.archive-row{display:block;width:100%;min-width:0;text-align:left;color:#354947;padding:8px 0;border-bottom:1px solid #e5dac3;line-height:1.35}
+.archive-line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.archive-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.archive-time{white-space:nowrap;flex:none;color:#766548;font-size:13px;font-variant-numeric:tabular-nums}
+.archive-row small{font-size:12px;line-height:1.4}
+.archive-field{padding:10px 0;border-bottom:1px solid #e0d2b9;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.archive-field small{font-size:13px;color:#826d4e}
+.archive-results{padding:4px 0 2px}
+@media(max-height:480px){.archive-top .archive-banner{font-size:15px;padding:5px}.archive-tabs{margin:4px 0}.archive-sheet h2{margin-bottom:8px}}
+.sheet.archive-detail-sheet{display:flex;flex-direction:column;overflow:hidden}
+.archive-detail-sheet #sheet-content{overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.archive-detail-sheet h2{flex-shrink:0}
